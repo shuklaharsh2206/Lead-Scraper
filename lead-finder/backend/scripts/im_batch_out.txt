@@ -1,0 +1,27 @@
+﻿IndiaMART: homepage search ù 'interior designer delhi'
+python : Traceback (most recent call last):
+At C:\Users\lenovo\AppData\Local\Temp\ps-script-e834baa7-b352-429c-bdd9-9c26790c774f.ps1:102 char:66
++ ... r\lead-finder\backend"; python scripts/debug_im_batch.py 2>&1 | Out-F ...
++                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+IndiaMART: search results at https://dir.indiamart.com/search.mp?ss=interior+designer+delhi&prdsrc=1&v=4&mcatid=&catid=
+listing: https://dir.indiamart.com/search.mp?ss=interior+designer+delhi&prdsrc=1&v=4&mcat
+  File "C:\Users\lenovo\Documents\Lead Scraper\lead-finder\backend\scripts\debug_im_batch.py", line 21, in <module>
+    print(
+    ~~~~~^
+        f"name={r.company_name!r} phone={r.phone} "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"rating={r.reviews_average} count={r.reviews_count} "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"addr={(r.address or '')[:40]!r}"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\lenovo\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u20b9' in position 39: character maps to <undefined>
+urls: 5
+name='Interior Designing' phone=8047631549 rating=4.3 count=58 addr='IndiaMART\nDelhi\nGet Best Price\nExporters'

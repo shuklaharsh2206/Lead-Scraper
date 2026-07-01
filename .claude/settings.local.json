@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem -Recurse \"lead-finder\" | Where-Object { -not $_.PSIsContainer } | Select-Object -ExpandProperty FullName | Sort-Object)",
+      "PowerShell($env:PATH = $env:PATH + \";C:\\\\Program Files\\\\nodejs\"; cd \"c:\\\\Users\\\\lenovo\\\\Documents\\\\Lead Scraper\\\\lead-finder\\\\frontend\"; npm install leaflet react-leaflet; npm install --save-dev @types/leaflet)"
+    ]
+  }
+}
