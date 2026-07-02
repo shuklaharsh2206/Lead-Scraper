@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 
-export type AppTab = 'directory' | 'crawler' | 'decision_makers'
+export type AppTab = 'directory' | 'crawler' | 'decision_makers' | 'database'
 
 interface AppHeaderProps {
   activeTab: AppTab
@@ -13,6 +13,7 @@ const TABS: { id: AppTab; label: string }[] = [
   { id: 'directory', label: 'Directory Search' },
   { id: 'crawler', label: 'Website Crawler' },
   { id: 'decision_makers', label: 'Decision Makers' },
+  { id: 'database', label: 'All Leads' },
 ]
 
 export default function AppHeader({ activeTab, onTabChange }: AppHeaderProps) {

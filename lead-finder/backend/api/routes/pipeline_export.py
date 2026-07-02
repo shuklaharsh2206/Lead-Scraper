@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, HTTPException, Depends, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
@@ -23,7 +25,8 @@ def export_pipeline_results(
 
     kw = job.keyword.replace(" ", "_")[:25]
     loc = job.location.replace(" ", "_")[:20]
-    filename = f"decision_makers_{kw}_{loc}"
+    date_str = date.today().strftime("%Y-%m-%d")
+    filename = f"{kw}_{loc}_{date_str}"
 
     if format == "xlsx":
         data = export_pipeline_to_excel(job_id, db)

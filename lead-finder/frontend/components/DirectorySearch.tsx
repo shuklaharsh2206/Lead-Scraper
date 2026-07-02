@@ -67,6 +67,8 @@ export default function DirectorySearch() {
     location: string
     radius?: string
     total: number
+    lat?: number
+    lng?: number
   }) => {
     setError(null)
     setLeads([])

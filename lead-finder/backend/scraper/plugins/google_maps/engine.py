@@ -259,7 +259,10 @@ class GoogleMapsEngine(BaseScraperEngine):
         progress_callback: callable,
         lead_callback: callable = None,
         radius: str | None = None,
+        lat: float | None = None,
+        lng: float | None = None,
     ) -> list[LeadResult]:
+        has_coords = lat is not None and lng is not None
         search_for = f"{keyword.strip()} in {location.strip()}"
         radius_km = parse_radius_km(radius)
         # With radius, many listings are skipped — scan more before stopping.
@@ -276,10 +279,19 @@ class GoogleMapsEngine(BaseScraperEngine):
             with chrome_session() as driver:
                 wait = WebDriverWait(driver, PLACE_WAIT_SEC)
 
-                search_url = (
-                    "https://www.google.com/maps/search/"
-                    + urllib.parse.quote(search_for)
-                )
+                if has_coords:
+                    # Precise coordinates (e.g. "near me") — center the search directly
+                    # instead of relying on Maps' own text geocoding.
+                    search_url = (
+                        "https://www.google.com/maps/search/"
+                        + urllib.parse.quote(keyword.strip())
+                        + f"/@{lat},{lng},14z"
+                    )
+                else:
+                    search_url = (
+                        "https://www.google.com/maps/search/"
+                        + urllib.parse.quote(search_for)
+                    )
                 driver.get(search_url)
                 interruptible_sleep(2.5)
                 _dismiss_consent(driver)
@@ -296,9 +308,12 @@ class GoogleMapsEngine(BaseScraperEngine):
                     )
                     return []
 
-                center_lat, center_lng = extract_coordinates_from_url(driver.current_url)
-                if center_lat is None:
-                    center_lat, center_lng = geocode_location(location.strip())
+                if has_coords:
+                    center_lat, center_lng = lat, lng
+                else:
+                    center_lat, center_lng = extract_coordinates_from_url(driver.current_url)
+                    if center_lat is None:
+                        center_lat, center_lng = geocode_location(location.strip())
 
                 progress_callback(25, "Finding businesses", 0)
 

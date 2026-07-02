@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { getExportUrl } from '@/lib/api'
+import { getExportUrl, filenameFromResponse } from '@/lib/api'
 
 interface ExportButtonProps {
   searchId: string
@@ -29,7 +29,7 @@ export default function ExportButton({ searchId }: ExportButtonProps) {
       const blob = await res.blob()
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
-      a.download = `leads_export.${format}`
+      a.download = filenameFromResponse(res, `leads_export.${format}`)
       a.click()
       URL.revokeObjectURL(a.href)
     } finally {

@@ -56,6 +56,8 @@ async def start_search(
         request.total,
         request.radius,
         db,
+        request.lat,
+        request.lng,
     )
 
     return SearchResponse(search_id=search_id, status="started")

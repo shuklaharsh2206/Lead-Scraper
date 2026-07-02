@@ -51,6 +51,14 @@ def _create_driver():
     return driver
 
 
+def _city_for_url(city: str) -> str:
+    """Strip a trailing PIN/postal code — JustDial's URL slug and location
+    autocomplete only recognize a plain city name, e.g. "Noida", not
+    "Noida 201309" (which 404s / falls back to the wrong city entirely)."""
+    stripped = re.sub(r"\s+\d{4,}\s*$", "", city.strip())
+    return stripped if stripped else city.strip()
+
+
 def _collect_profile_urls(
     driver, city: str, keyword: str,
     total: int, progress_callback
@@ -63,7 +71,7 @@ def _collect_profile_urls(
     from selenium.webdriver.common.keys import Keys
 
     # Step A: set location via UI first (like phase1_Session.py)
-    city_clean = city.strip()
+    city_clean = _city_for_url(city)
     kw_slug = keyword.strip().replace(' ', '-')
 
     print(f"JustDial: visiting homepage to set location: {city_clean}")
@@ -462,6 +470,8 @@ class JustDialEngine(BaseScraperEngine):
         progress_callback,
         lead_callback=None,
         radius: str | None = None,
+        lat: float | None = None,
+        lng: float | None = None,
     ) -> list:
 
         progress_callback(10, "Initializing search", 0)

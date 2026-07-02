@@ -5,6 +5,7 @@ import AppHeader, { AppTab } from '@/components/AppHeader'
 import DirectorySearch from '@/components/DirectorySearch'
 import WebsiteCrawler from '@/components/WebsiteCrawler'
 import DecisionMakers from '@/components/DecisionMakers'
+import LeadDatabase from '@/components/LeadDatabase'
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<AppTab>('directory')
@@ -17,6 +18,7 @@ export default function Home() {
         {activeTab === 'directory' && <DirectorySearch />}
         {activeTab === 'crawler' && <WebsiteCrawler />}
         {activeTab === 'decision_makers' && <DecisionMakers />}
+        {activeTab === 'database' && <LeadDatabase />}
       </div>
     </main>
   )

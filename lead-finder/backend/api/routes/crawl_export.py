@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, HTTPException, Depends, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
@@ -21,7 +23,8 @@ def export_crawl_results(
     if crawl.status not in ("completed", "cancelled"):
         raise HTTPException(status_code=400, detail="Crawl is not completed yet")
 
-    filename = f"crawl_{crawl_id[:8]}"
+    date_str = date.today().strftime("%Y-%m-%d")
+    filename = f"crawl_{crawl_id[:8]}_{date_str}"
 
     if format == "xlsx":
         data = export_crawl_to_excel(crawl_id, db)

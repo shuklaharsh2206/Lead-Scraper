@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { getCrawlExportUrl } from '@/lib/api'
+import { getCrawlExportUrl, filenameFromResponse } from '@/lib/api'
 
 interface CrawlExportButtonProps {
   crawlId: string
@@ -20,7 +20,7 @@ export default function CrawlExportButton({ crawlId }: CrawlExportButtonProps) {
       const blob = await res.blob()
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
-      a.download = `crawl_export.${format}`
+      a.download = filenameFromResponse(res, `crawl_export.${format}`)
       a.click()
       URL.revokeObjectURL(a.href)
     } finally {

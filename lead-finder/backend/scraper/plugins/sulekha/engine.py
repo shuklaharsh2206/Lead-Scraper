@@ -290,6 +290,8 @@ class SulekhaEngine(BaseScraperEngine):
         progress_callback: callable,
         lead_callback: callable = None,
         radius: str | None = None,
+        lat: float | None = None,
+        lng: float | None = None,
     ) -> list[LeadResult]:
         keyword = keyword.strip()
         location = location.strip()

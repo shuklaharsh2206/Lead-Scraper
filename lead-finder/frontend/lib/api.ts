@@ -1,5 +1,11 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
 
+export function filenameFromResponse(res: Response, fallback: string): string {
+  const disposition = res.headers.get('Content-Disposition') || ''
+  const match = disposition.match(/filename="?([^"]+)"?/)
+  return match ? match[1] : fallback
+}
+
 export async function fetchSources() {
   const res = await fetch(`${API_URL}/api/sources`)
   if (!res.ok) throw new Error('Failed to fetch sources')
@@ -12,6 +18,8 @@ export async function startSearch(payload: {
   location: string
   radius?: string
   total: number
+  lat?: number
+  lng?: number
 }) {
   const res = await fetch(`${API_URL}/api/search`, {
     method: 'POST',
@@ -19,6 +27,20 @@ export async function startSearch(payload: {
     body: JSON.stringify(payload),
   })
   if (!res.ok) throw new Error('Failed to start search')
+  return res.json()
+}
+
+export async function reverseGeocode(lat: number, lng: number): Promise<{
+  pincode: string | null
+  city: string | null
+  display_name: string | null
+}> {
+  const res = await fetch(`${API_URL}/api/location/reverse`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lat, lng }),
+  })
+  if (!res.ok) throw new Error('Failed to resolve location')
   return res.json()
 }
 
@@ -173,4 +195,75 @@ export async function stopPipeline(jobId: string) {
     throw new Error(err.detail || 'Failed to stop pipeline')
   }
   return res.json()
+}
+
+// --- All Leads Database ---
+
+export interface AllLead {
+  id: string
+  search_id: string
+  source: string | null
+  source_url: string | null
+  name: string | null
+  address: string | null
+  phone_number: string | null
+  website: string | null
+  domain: string | null
+  category: string | null
+  location: string | null
+  reviews_count: number | null
+  reviews_average: number | null
+  latitude: number | null
+  longitude: number | null
+  created_at: string | null
+}
+
+export interface AllLeadsFilters {
+  source_id?: string
+  keyword?: string
+  location?: string
+  has_phone?: boolean
+  has_website?: boolean
+  q?: string
+  sort_by?: string
+  sort_dir?: 'asc' | 'desc'
+  page?: number
+  page_size?: number
+}
+
+function buildLeadsParams(filters: AllLeadsFilters): URLSearchParams {
+  const params = new URLSearchParams()
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '' && value !== false) {
+      params.set(key, String(value))
+    }
+  })
+  return params
+}
+
+export async function fetchAllLeads(filters: AllLeadsFilters): Promise<{
+  total: number
+  page: number
+  page_size: number
+  leads: AllLead[]
+}> {
+  const res = await fetch(`${API_URL}/api/leads?${buildLeadsParams(filters)}`)
+  if (!res.ok) throw new Error('Failed to fetch leads')
+  return res.json()
+}
+
+export async function fetchLeadFilterOptions(): Promise<{
+  sources: string[]
+  categories: string[]
+  locations: string[]
+}> {
+  const res = await fetch(`${API_URL}/api/leads/filters`)
+  if (!res.ok) throw new Error('Failed to fetch filter options')
+  return res.json()
+}
+
+export function getAllLeadsExportUrl(filters: AllLeadsFilters, format: 'xlsx' | 'csv'): string {
+  const params = buildLeadsParams(filters)
+  params.set('format', format)
+  return `${API_URL}/api/leads/export?${params.toString()}`
 }

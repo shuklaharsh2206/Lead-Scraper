@@ -471,6 +471,8 @@ class IndiaMArtEngine(BaseScraperEngine):
         progress_callback,
         lead_callback=None,
         radius: str | None = None,
+        lat: float | None = None,
+        lng: float | None = None,
     ) -> list:
 
         progress_callback(10, "Initializing search", 0)

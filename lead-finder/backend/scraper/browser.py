@@ -9,6 +9,11 @@ from typing import Iterator
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service as ChromeService
 
+try:
+    from webdriver_manager.chrome import ChromeDriverManager
+except Exception:  # pragma: no cover - falls back to Selenium Manager
+    ChromeDriverManager = None
+
 _CHROME_PATHS = (
     os.path.expandvars(r"%ProgramFiles%\Google\Chrome\Application\chrome.exe"),
     os.path.expandvars(r"%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"),
@@ -17,6 +22,7 @@ _CHROME_PATHS = (
 
 _active_drivers: dict[str, webdriver.Chrome] = {}
 _job_context = threading.local()
+_cached_driver_path: str | None = None
 
 
 def bind_job_browser(job_id: str) -> None:
@@ -185,11 +191,30 @@ def _apply_stealth(driver: webdriver.Chrome) -> None:
         pass
 
 
+def _resolve_chromedriver() -> str | None:
+    """Fetch a ChromeDriver path via webdriver-manager.
+
+    Some antivirus/EDR software blocks Selenium's bundled selenium-manager.exe
+    from running, so resolve the driver ourselves instead of relying on it.
+    """
+    global _cached_driver_path
+    if _cached_driver_path and os.path.isfile(_cached_driver_path):
+        return _cached_driver_path
+    if ChromeDriverManager is None:
+        return None
+    try:
+        _cached_driver_path = ChromeDriverManager().install()
+        return _cached_driver_path
+    except Exception:
+        return None
+
+
 def _start_driver(
     opts: webdriver.ChromeOptions,
     hide_window: bool = False,
 ) -> webdriver.Chrome:
-    service = ChromeService()
+    driver_path = _resolve_chromedriver()
+    service = ChromeService(executable_path=driver_path) if driver_path else ChromeService()
     if hide_window and sys.platform == "win32":
         service.creation_flags = subprocess.CREATE_NO_WINDOW
     return webdriver.Chrome(service=service, options=opts)

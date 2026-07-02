@@ -8,6 +8,8 @@ class SearchRequest(BaseModel):
     location: str
     radius: Optional[str] = None
     total: int = 50
+    lat: Optional[float] = None
+    lng: Optional[float] = None
 
 
 class SearchResponse(BaseModel):
@@ -135,3 +137,35 @@ class PipelineResultsResponse(BaseModel):
     job_id: str
     total: int
     leads: list[PipelineLeadOut]
+
+
+class AllLeadOut(BaseModel):
+    id: str
+    search_id: str
+    source: Optional[str]
+    source_url: Optional[str]
+    name: Optional[str]
+    address: Optional[str]
+    phone_number: Optional[str]
+    website: Optional[str]
+    domain: Optional[str]
+    category: Optional[str]
+    location: Optional[str]
+    reviews_count: Optional[int]
+    reviews_average: Optional[float]
+    latitude: Optional[float]
+    longitude: Optional[float]
+    created_at: Optional[str]
+
+
+class AllLeadsResponse(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    leads: list[AllLeadOut]
+
+
+class LeadFilterOptions(BaseModel):
+    sources: list[str]
+    categories: list[str]
+    locations: list[str]

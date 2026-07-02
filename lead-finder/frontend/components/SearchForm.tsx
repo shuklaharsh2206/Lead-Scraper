@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { fetchSources } from '@/lib/api'
+import { fetchSources, reverseGeocode } from '@/lib/api'
 import StopButton from '@/components/StopButton'
 
 interface Source {
@@ -17,6 +17,8 @@ interface SearchFormProps {
     location: string
     radius?: string
     total: number
+    lat?: number
+    lng?: number
   }) => void
   onStop?: () => void
   isSearching: boolean
@@ -33,6 +35,9 @@ export default function SearchForm({ onSearch, onStop, isSearching, canStop }: S
   const [location, setLocation] = useState('')
   const [radius, setRadius] = useState('10km')
   const [total, setTotal] = useState(50)
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null)
+  const [isLocating, setIsLocating] = useState(false)
+  const [locationError, setLocationError] = useState<string | null>(null)
 
   useEffect(() => {
     fetchSources()
@@ -45,6 +50,55 @@ export default function SearchForm({ onSearch, onStop, isSearching, canStop }: S
 
   const isGoogleMaps = sourceId === 'google_maps'
 
+  const detectCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError('Your browser does not support location detection. Please type a location manually.')
+      setLocation('')
+      return
+    }
+
+    setIsLocating(true)
+    setLocationError(null)
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords
+        try {
+          const resolved = await reverseGeocode(latitude, longitude)
+          const label = [resolved.city, resolved.pincode].filter(Boolean).join(' ') || resolved.display_name
+          setLocation(label || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`)
+          setCoords({ lat: latitude, lng: longitude })
+        } catch {
+          // Reverse geocoding failed — coordinates still work for the search itself.
+          setLocation(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`)
+          setCoords({ lat: latitude, lng: longitude })
+        } finally {
+          setIsLocating(false)
+        }
+      },
+      (error) => {
+        setIsLocating(false)
+        setCoords(null)
+        setLocation('')
+        if (error.code === error.PERMISSION_DENIED) {
+          setLocationError('Location permission denied. Please type a location manually.')
+        } else {
+          setLocationError('Could not detect your location. Please type a location manually.')
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    )
+  }
+
+  const handleLocationChange = (value: string) => {
+    setLocation(value)
+    setCoords(null)
+    setLocationError(null)
+    if (isGoogleMaps && value.trim().toLowerCase() === 'near me') {
+      detectCurrentLocation()
+    }
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!keyword.trim() || !location.trim()) return
@@ -54,6 +108,8 @@ export default function SearchForm({ onSearch, onStop, isSearching, canStop }: S
       location,
       radius: isGoogleMaps ? radius : undefined,
       total,
+      lat: isGoogleMaps ? coords?.lat : undefined,
+      lng: isGoogleMaps ? coords?.lng : undefined,
     })
   }
 
@@ -84,7 +140,12 @@ export default function SearchForm({ onSearch, onStop, isSearching, canStop }: S
             <label className="text-xs text-[#8A8A9A] uppercase tracking-wide">Source</label>
             <select
               value={sourceId}
-              onChange={(e) => setSourceId(e.target.value)}
+              onChange={(e) => {
+                setSourceId(e.target.value)
+                setLocationError(null)
+                setCoords(null)
+                setIsLocating(false)
+              }}
               className={selectClass}
               disabled={isSearching}
             >
@@ -115,13 +176,22 @@ export default function SearchForm({ onSearch, onStop, isSearching, canStop }: S
             <label className="text-xs text-[#8A8A9A] uppercase tracking-wide">Location</label>
             <input
               type="text"
-              placeholder="e.g. Delhi, India"
+              placeholder={isGoogleMaps ? "e.g. Delhi, India or 'near me'" : 'e.g. Delhi, India'}
               value={location}
-              onChange={(e) => setLocation(e.target.value)}
+              onChange={(e) => handleLocationChange(e.target.value)}
               className={inputClass}
-              disabled={isSearching}
+              disabled={isSearching || isLocating}
               required
             />
+            {isLocating && (
+              <span className="text-xs text-[#8A8A9A]">Detecting your location…</span>
+            )}
+            {locationError && (
+              <span className="text-xs text-[#ff6b6b]">{locationError}</span>
+            )}
+            {coords && !isLocating && (
+              <span className="text-xs text-[#00D2A0]">📍 Using your current location</span>
+            )}
           </div>
 
           {/* Radius — Google Maps only */}
@@ -161,7 +231,7 @@ export default function SearchForm({ onSearch, onStop, isSearching, canStop }: S
           <div className="flex flex-1 gap-3 w-full">
             <motion.button
               type="submit"
-              disabled={isSearching || !keyword.trim() || !location.trim()}
+              disabled={isSearching || isLocating || !keyword.trim() || !location.trim()}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               className="flex-1 py-3 px-8 rounded-lg font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"

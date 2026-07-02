@@ -27,6 +27,8 @@ def run_search(
     total: int,
     radius: str | None,
     db: Session,
+    lat: float | None = None,
+    lng: float | None = None,
 ) -> None:
     engine = get_engine(source_id)
 
@@ -90,7 +92,8 @@ def run_search(
     bind_job_browser(search_id)
     try:
         leads = engine.run(
-            keyword, location, total, progress_callback, lead_callback, radius=radius
+            keyword, location, total, progress_callback, lead_callback,
+            radius=radius, lat=lat, lng=lng,
         )
 
         # Leads already saved individually by lead_callback.

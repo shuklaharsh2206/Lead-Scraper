@@ -32,11 +32,14 @@ class BaseScraperEngine(ABC):
         progress_callback: callable,
         lead_callback: callable = None,
         radius: str | None = None,
+        lat: float | None = None,
+        lng: float | None = None,
     ) -> list[LeadResult]:
         """
         progress_callback(percent, status, found) — called on progress updates
         lead_callback(lead: LeadResult) — optional, called immediately when each lead is confirmed
         radius — optional search radius (Google Maps only), e.g. "5km"
+        lat/lng — optional precise coordinates (Google Maps "near me"), overrides text geocoding
         """
         pass
 

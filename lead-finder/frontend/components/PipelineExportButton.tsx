@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { getPipelineExportUrl } from '@/lib/api'
+import { getPipelineExportUrl, filenameFromResponse } from '@/lib/api'
 
 interface PipelineExportButtonProps {
   jobId: string
@@ -18,7 +18,7 @@ export default function PipelineExportButton({ jobId }: PipelineExportButtonProp
       const blob = await res.blob()
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
-      a.download = `decision_makers.${format}`
+      a.download = filenameFromResponse(res, `decision_makers.${format}`)
       a.click()
       URL.revokeObjectURL(a.href)
     } finally {

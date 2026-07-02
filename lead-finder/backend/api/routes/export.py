@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, HTTPException, Depends, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
@@ -23,7 +25,8 @@ def export_results(
 
     keyword_slug = search.keyword.replace(" ", "_")[:30]
     location_slug = search.location.replace(" ", "_")[:20]
-    filename = f"leads_{keyword_slug}_{location_slug}"
+    date_str = date.today().strftime("%Y-%m-%d")
+    filename = f"{keyword_slug}_{location_slug}_{date_str}"
 
     if format == "xlsx":
         data = export_to_excel(search_id, db)
